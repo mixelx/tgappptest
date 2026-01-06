@@ -34,7 +34,7 @@ public class ServerMain {
     private static final String APP_TITLE = "tgapp";
     private static final String RECEIVER_TON_ADDRESS = System.getenv().getOrDefault(
             "RECEIVER_TON_ADDRESS",
-            "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c" // placeholder
+            "UQCVKXzgtVaZnFXnwKS2zgcO_WRWzblDfds1Or7OB-whIubZ" // placeholder
     );
 
     // === In-memory storage (MVP) ===
