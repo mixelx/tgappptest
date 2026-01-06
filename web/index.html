@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>tgapp — Wallet + Coin</title>
+
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- TON Connect UI (официальная библиотека) -->
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="dot"></div>
+          <div class="title">tgapp</div>
+        </div>
+        <div class="actions">
+          <button class="btn ghost" id="btnReload" type="button">Обновить</button>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="row space">
+          <div class="col">
+            <div class="label">Кошелёк</div>
+            <div class="mono" id="walletState">не подключён</div>
+          </div>
+          <div class="col right">
+            <div id="tonConnectButton"></div>
+          </div>
+        </div>
+        <div class="hint" id="tgHint"></div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="balance" type="button">Баланс</button>
+        <button class="tab" data-tab="coin" type="button">Монетка</button>
+        <button class="tab" data-tab="withdraw" type="button">Вывод</button>
+      </nav>
+
+      <main class="main">
+        <!-- BALANCE -->
+        <section class="view" id="view-balance">
+          <section class="card">
+            <div class="row">
+              <div class="col">
+                <div class="label">TON</div>
+                <div class="value" id="balTon">0</div>
+              </div>
+              <div class="col">
+                <div class="label">USDT</div>
+                <div class="value" id="balUsdt">0</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="row space">
+              <div class="col">
+                <div class="label">Пополнение</div>
+                <div class="sub">через Telegram Wallet (TON/USDT)</div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <label class="field">
+                <span class="fieldLabel">Актив</span>
+                <select id="topupAsset">
+                  <option value="TON">TON</option>
+                  <option value="USDT">USDT</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="fieldLabel">Сумма</span>
+                <input id="topupAmount" type="number" min="0" step="0.01" placeholder="например 1" />
+              </label>
+            </div>
+
+            <div class="row gap">
+              <button class="btn" id="btnTopup" type="button">Пополнить</button>
+              <button class="btn ghost" id="btnTopupConfirm" type="button" title="MVP: начисляет баланс после отправки транзакции">
+                Я отправил — зачислить
+              </button>
+            </div>
+
+            <div class="hint">
+              Для MVP TON отправляется через TonConnect транзакцией. Для USDT в MVP показываем подсказку (jetton‑перевод требует payload/адреса jetton‑кошелька).
+            </div>
+            <div class="mono small" id="topupStatus"></div>
+          </section>
+        </section>
+
+        <!-- COIN -->
+        <section class="view hidden" id="view-coin">
+          <section class="card">
+            <div class="row space">
+              <div class="col">
+                <div class="label">Игра</div>
+                <div class="sub">Орел / Решка (2× выигрыш)</div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <label class="field">
+                <span class="fieldLabel">Актив</span>
+                <select id="gameAsset">
+                  <option value="TON">TON</option>
+                  <option value="USDT">USDT</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="fieldLabel">Ставка</span>
+                <input id="gameBet" type="number" min="0" step="0.01" placeholder="например 0.5" />
+              </label>
+            </div>
+
+            <div class="row gap">
+              <button class="btn" id="btnHeads" type="button">Орел</button>
+              <button class="btn" id="btnTails" type="button">Решка</button>
+            </div>
+
+            <div class="result" id="gameResult">—</div>
+            <div class="mono small" id="gameStatus"></div>
+          </section>
+        </section>
+
+        <!-- WITHDRAW -->
+        <section class="view hidden" id="view-withdraw">
+          <section class="card">
+            <div class="row space">
+              <div class="col">
+                <div class="label">Вывод</div>
+                <div class="sub">создаёт заявку (MVP)</div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <label class="field">
+                <span class="fieldLabel">Актив</span>
+                <select id="wdAsset">
+                  <option value="TON">TON</option>
+                  <option value="USDT">USDT</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="fieldLabel">Сумма</span>
+                <input id="wdAmount" type="number" min="0" step="0.01" placeholder="например 0.2" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span class="fieldLabel">Адрес получателя</span>
+              <input id="wdAddress" type="text" placeholder="TON address / USDT (TON) address" />
+            </label>
+
+            <div class="row gap">
+              <button class="btn" id="btnWithdraw" type="button">Создать заявку</button>
+            </div>
+            <div class="mono small" id="wdStatus"></div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="mono small" id="footMeta"></div>
+      </footer>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+
+
+
